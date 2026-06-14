@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apothecary Grimoire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Raleway:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Raleway', sans-serif;
+    background: linear-gradient(135deg, #0d1f0f 0%, #1a2e1a 40%, #0f1a10 100%);
+    min-height: 100vh; padding: 24px 16px; color: #d4e8c2;
+  }
+  .header { text-align: center; margin-bottom: 28px; }
+  .header h1 {
+    font-family: 'Cinzel', serif; font-size: 26px; font-weight: 600;
+    color: #a8d878; letter-spacing: 0.12em;
+    text-shadow: 0 0 20px rgba(120,200,80,0.4); margin-bottom: 6px;
+  }
+  .header p { font-size: 12px; color: #7a9e6a; letter-spacing: 0.06em; }
+
+  .glass {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(168,216,120,0.2);
+    border-radius: 16px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 20px; margin-bottom: 16px;
+  }
+
+  .search-row { display: flex; gap: 8px; margin-bottom: 12px; }
+  .search-wrap { position: relative; flex: 1; }
+  #search-input {
+    width: 100%; padding: 10px 14px; font-size: 13px;
+    font-family: 'Raleway', sans-serif;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(168,216,120,0.25);
+    border-radius: 10px; color: #d4e8c2; outline: none;
+    transition: border-color 0.2s;
+  }
+  #search-input::placeholder { color: #5a7a4a; }
+  #search-input:focus { border-color: rgba(168,216,120,0.6); }
+
+  #dropdown {
+    position: absolute; z-index: 200;
+    background: rgba(15,30,15,0.97);
+    border: 1px solid rgba(168,216,120,0.3);
+    border-radius: 10px; backdrop-filter: blur(20px);
+    max-height: 200px; overflow-y: auto;
+    display: none; width: 100%; top: calc(100% + 4px); left: 0;
+  }
+  .drop-item {
+    padding: 8px 14px; font-size: 12px; cursor: pointer;
+    color: #b8d8a0; border-bottom: 1px solid rgba(168,216,120,0.1);
+    font-family: 'Raleway', sans-serif; transition: background 0.15s;
+  }
+  .drop-item:last-child { border-bottom: none; }
+  .drop-item:hover { background: rgba(168,216,120,0.12); }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; min-height: 4px; }
+  .pill {
+    display: flex; align-items: center; gap: 5px;
+    background: rgba(120,180,60,0.15);
+    border: 1px solid rgba(168,216,120,0.35);
+    color: #a8d878; border-radius: 20px;
+    padding: 4px 11px; font-size: 11px;
+    font-family: 'Raleway', sans-serif; font-weight: 500;
+  }
+  .pill-x { cursor: pointer; font-size: 14px; opacity: 0.5; transition: opacity 0.15s; }
+  .pill-x:hover { opacity: 1; }
+
+  .btn-row { display: flex; gap: 8px; }
+  .btn-primary {
+    padding: 9px 20px; font-size: 12px; font-weight: 600;
+    font-family: 'Cinzel', serif; letter-spacing: 0.08em;
+    background: linear-gradient(135deg, rgba(100,160,50,0.4), rgba(60,120,30,0.4));
+    border: 1px solid rgba(168,216,120,0.5);
+    border-radius: 10px; color: #c8e890; cursor: pointer;
+    transition: all 0.2s; white-space: nowrap;
+  }
+  .btn-primary:hover { background: linear-gradient(135deg, rgba(100,160,50,0.6), rgba(60,120,30,0.6)); border-color: rgba(168,216,120,0.8); }
+  .btn-primary:disabled { opacity: 0.3; cursor: not-allowed; }
+  .btn-secondary {
+    padding: 9px 14px; font-size: 12px; font-family: 'Raleway', sans-serif;
+    background: transparent; border: 1px solid rgba(168,216,120,0.2);
+    border-radius: 10px; color: #7a9e6a; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: rgba(168,216,120,0.4); color: #a8d878; }
+
+  .section-label {
+    font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.14em;
+    color: #7a9e6a; text-transform: uppercase;
+    margin: 26px 0 12px; display: flex; align-items: center; gap: 10px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: rgba(168,216,120,0.15); }
+
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+  }
+
+  .card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(168,216,120,0.18);
+    border-radius: 14px; backdrop-filter: blur(10px);
+    padding: 16px; cursor: pointer;
+    transition: all 0.25s; position: relative;
+    overflow: hidden; min-height: 120px;
+  }
+  .card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(168,216,120,0.4), transparent);
+  }
+  .card:hover {
+    background: rgba(255,255,255,0.07);
+    border-color: rgba(168,216,120,0.4);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 20px rgba(120,200,80,0.08);
+  }
+  .card.flipped .card-front { display: none; }
+  .card.flipped .card-back { display: block; }
+  .card-front { display: block; }
+  .card-back { display: none; }
+  .card-icon { font-size: 22px; margin-bottom: 8px; }
+  .card-title {
+    font-family: 'Cinzel', serif; font-size: 12px; font-weight: 600;
+    color: #a8d878; letter-spacing: 0.05em; margin-bottom: 5px; line-height: 1.3;
+  }
+  .card-preview { font-size: 11px; color: #7a9e6a; line-height: 1.5; }
+  .card-back-content { font-size: 11px; color: #b8d8a0; line-height: 1.7; }
+  .card-back-content ul { padding-left: 14px; margin-top: 4px; }
+  .card-back-content li { margin-bottom: 3px; }
+  .card-back-content strong { color: #c8e890; font-weight: 500; }
+  .flip-hint {
+    position: absolute; bottom: 8px; right: 10px;
+    font-size: 10px; color: rgba(168,216,120,0.3); letter-spacing: 0.04em;
+  }
+
+  .tag {
+    display: inline-block; font-size: 10px; padding: 2px 7px;
+    border-radius: 20px; margin: 2px 2px 0 0;
+    background: rgba(100,160,50,0.15);
+    border: 1px solid rgba(168,216,120,0.25); color: #8abe68;
+  }
+  .tag.missing {
+    background: rgba(200,150,30,0.15);
+    border-color: rgba(220,170,50,0.3); color: #c8a850;
+  }
+
+  .prompt-box {
+    background: rgba(100,160,50,0.08);
+    border: 1px solid rgba(168,216,120,0.25);
+    border-radius: 14px; padding: 20px; margin-top: 8px;
+  }
+  .prompt-box h3 {
+    font-family: 'Cinzel', serif; font-size: 13px; color: #a8d878;
+    margin-bottom: 10px; letter-spacing: 0.06em;
+  }
+  .prompt-box p { font-size: 12px; color: #7a9e6a; margin-bottom: 14px; line-height: 1.7; }
+  .prompt-textarea {
+    width: 100%; min-height: 160px; padding: 12px;
+    font-family: 'Raleway', sans-serif; font-size: 12px;
+    background: rgba(0,0,0,0.3); border: 1px solid rgba(168,216,120,0.2);
+    border-radius: 10px; color: #d4e8c2; resize: vertical; outline: none;
+    line-height: 1.6;
+  }
+  .copy-btn {
+    margin-top: 10px; padding: 9px 18px; font-size: 12px;
+    font-family: 'Cinzel', serif; letter-spacing: 0.06em;
+    background: linear-gradient(135deg, rgba(100,160,50,0.4), rgba(60,120,30,0.4));
+    border: 1px solid rgba(168,216,120,0.5);
+    border-radius: 10px; color: #c8e890; cursor: pointer; transition: all 0.2s;
+  }
+  .copy-btn:hover { background: linear-gradient(135deg, rgba(100,160,50,0.6), rgba(60,120,30,0.6)); }
+  .copy-btn.copied { border-color: rgba(168,216,120,0.9); color: #a8d878; }
+
+  .empty { text-align: center; padding: 48px 20px; color: #4a6a3a; }
+  .empty-glyph { font-size: 36px; margin-bottom: 12px; opacity: 0.6; }
+  .empty p { font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: 0.08em; line-height: 1.8; }
+
+  /* Results injected area */
+  #results-area { margin-top: 8px; }
+
+  /* Paste input area */
+  .paste-section { margin-top: 16px; }
+  .paste-section h3 {
+    font-family: 'Cinzel', serif; font-size: 12px; color: #7a9e6a;
+    letter-spacing: 0.08em; margin-bottom: 8px;
+  }
+  .paste-textarea {
+    width: 100%; min-height: 120px; padding: 12px;
+    font-family: 'Raleway', sans-serif; font-size: 12px;
+    background: rgba(0,0,0,0.3); border: 1px solid rgba(168,216,120,0.15);
+    border-radius: 10px; color: #d4e8c2; resize: vertical; outline: none; line-height: 1.6;
+  }
+  .parse-btn {
+    margin-top: 8px; padding: 8px 16px; font-size: 11px;
+    font-family: 'Cinzel', serif; letter-spacing: 0.06em;
+    background: transparent; border: 1px solid rgba(168,216,120,0.3);
+    border-radius: 10px; color: #a8d878; cursor: pointer; transition: all 0.2s;
+  }
+  .parse-btn:hover { background: rgba(168,216,120,0.08); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>✦ Apothecary Grimoire ✦</h1>
+  <p>select your ingredients · copy the prompt · paste the results</p>
+</div>
+
+<div class="glass">
+  <div class="search-row">
+    <div class="search-wrap">
+      <input id="search-input" type="text" placeholder="Search your inventory..." autocomplete="off" />
+      <div id="dropdown"></div>
+    </div>
+  </div>
+  <div class="pills" id="pills"></div>
+  <div class="btn-row">
+    <button class="btn-primary" id="analyze-btn" disabled onclick="showPrompt()">✦ Generate Prompt</button>
+    <button class="btn-secondary" onclick="clearAll()">Clear</button>
+  </div>
+</div>
+
+<div id="prompt-area"></div>
+<div id="results-area">
+  <div class="empty">
+    <div class="empty-glyph">🌿</div>
+    <p>Select your ingredients<br>and let the grimoire speak</p>
+  </div>
+</div>
+
+<script>
+const INVENTORY = [
+  "Activated Charcoal","Argan Oil","Arrowroot Powder","Balsam Fir blend","Bentonite Clay",
+  "Bergamot EO","Black Pepper EO","Camphor EO","Cardamom EO","Cedarwood EO","Cinnamon EO",
+  "Citrus Bliss blend","Clary Sage EO","Colloidal Oatmeal","Copaiba EO","Cranberry Spice blend",
+  "Cranberry blend","DMSO","Dipropylene Glycol","Elemi EO","Epsom Salt","Eucalyptus Blue EO",
+  "Fractionated Coconut Oil (MCT)","Frankincense EO","Geranium EO","Gingerbread blend","Glycerin",
+  "Hemp Seed Oil (Unrefined)","Hinoki blend","Honey Glycerin Melt & Pour Soap Base","Idaho Grand Fir EO",
+  "Jojoba Oil","Juniper EO","Kaolin Clay","Lavender EO","Lavender Flowers","Lemon Balm Leaf",
+  "Lemon EO","Lemongrass EO","Lime EO","Lip Bomb Base","Marshmallow Root","Meadowfoam Seed Oil",
+  "Mullein Leaf","Myrrh EO","Neem Oil","Nettle Leaf","Nigella Seeds","Oatstraw","Optiphen Plus",
+  "Orange EO","Oregano EO","Palmarosa EO","Patchouli EO","Peppermint Leaf","Petitgrain EO",
+  "Polynesian Arrowroot Powder","Pumpkin Seed Oil","Rosemary EO","Scotch Pine EO","Shea Butter",
+  "Spearmint EO","St. John's Wort Herb","Sulphur Sublimed Powder","Sweet Almond Oil","Tea Tree EO",
+  "Thyme EO","Tsuga EO","Unscented Body Butter Base","Unscented Massage Lotion",
+  "Unscented Pet Shampoo Base","Unscented Shower Gel Base","Valerian EO","Vetiver EO","Vitamin E",
+  "Wintergreen EO","Witch Hazel","Ylang Ylang EO","Zinc Oxide"
+].sort();
+
+let selected = [];
+const searchInput = document.getElementById('search-input');
+const dropdown = document.getElementById('dropdown');
+const pillsEl = document.getElementById('pills');
+const analyzeBtn = document.getElementById('analyze-btn');
+const promptArea = document.getElementById('prompt-area');
+const resultsArea = document.getElementById('results-area');
+
+searchInput.addEventListener('input', () => {
+  const q = searchInput.value.toLowerCase();
+  const matches = INVENTORY.filter(i => i.toLowerCase().includes(q) && !selected.includes(i));
+  dropdown.innerHTML = '';
+  if (!q || !matches.length) { dropdown.style.display = 'none'; return; }
+  matches.slice(0, 25).forEach(item => {
+    const d = document.createElement('div');
+    d.className = 'drop-item'; d.textContent = item;
+    d.onmousedown = e => { e.preventDefault(); addItem(item); };
+    dropdown.appendChild(d);
+  });
+  dropdown.style.display = 'block';
+});
+document.addEventListener('click', e => { if (!e.target.closest('.search-wrap')) dropdown.style.display = 'none'; });
+
+function addItem(item) {
+  if (!selected.includes(item)) { selected.push(item); renderPills(); analyzeBtn.disabled = false; }
+  searchInput.value = ''; dropdown.style.display = 'none'; searchInput.focus();
+}
+function removeItem(item) {
+  selected = selected.filter(i => i !== item); renderPills();
+  if (!selected.length) analyzeBtn.disabled = true;
+}
+function renderPills() {
+  pillsEl.innerHTML = selected.map(i =>
+    `<div class="pill">${i} <span class="pill-x" onmousedown="removeItem(${JSON.stringify(i)})">×</span></div>`
+  ).join('');
+}
+function clearAll() {
+  selected = []; renderPills(); analyzeBtn.disabled = true;
+  promptArea.innerHTML = '';
+  resultsArea.innerHTML = '<div class="empty"><div class="empty-glyph">🌿</div><p>Select your ingredients<br>and let the grimoire speak</p></div>';
+}
+
+function showPrompt() {
+  if (!selected.length) return;
+  const prompt = `Using my apothecary inventory, please analyze these selected ingredients: ${selected.join(', ')}
+
+My full inventory is: ${INVENTORY.join(', ')}
+
+Please give me:
+1. **Pairings** — what each selected ingredient pairs well with from my inventory and why
+2. **Products I Can Make Now** — 6 specific recipes using my current inventory
+3. **Almost There** — 4 recipes I'm 1-2 ingredients away from
+4. **Pro Tips** — dilution rates, safety notes, and expert tips for these specific ingredients
+
+Then display the results back in my Apothecary Knowledge Base tool.`;
+
+  promptArea.innerHTML = `
+    <div class="prompt-box">
+      <h3>✦ Your Prompt</h3>
+      <p>Copy this and paste it into Claude (claude.ai). When Claude responds, copy the full response and paste it into the box below.</p>
+      <textarea class="prompt-textarea" id="prompt-text" readonly>${prompt}</textarea>
+      <button class="copy-btn" onclick="copyPrompt(this)">Copy Prompt</button>
+    </div>
+    <div class="paste-section glass" style="margin-top:12px; padding:16px;">
+      <h3>✦ Paste Claude's Response Here</h3>
+      <textarea class="paste-textarea" id="paste-input" placeholder="Paste Claude's full response here, then click Parse..."></textarea>
+      <button class="parse-btn" onclick="parseAndRender()">✦ Render Cards</button>
+    </div>`;
+}
+
+function copyPrompt(btn) {
+  const text = document.getElementById('prompt-text').value;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Copied!';
+    btn.classList.add('copied');
+    setTimeout(() => { btn.textContent = 'Copy Prompt'; btn.classList.remove('copied'); }, 2000);
+  });
+}
+
+function parseAndRender() {
+  const raw = document.getElementById('paste-input').value.trim();
+  if (!raw) return;
+  renderMarkdown(raw);
+}
+
+function renderMarkdown(text) {
+  // Split into sections
+  const sectionMap = {
+    'Pairings': { icon: '🌿', flipHint: 'tap to reveal', cardIcon: '🌿' },
+    'Products': { icon: '⚗️', flipHint: 'tap for recipe', cardIcon: '⚗️' },
+    'Make Now': { icon: '⚗️', flipHint: 'tap for recipe', cardIcon: '⚗️' },
+    'Almost There': { icon: '🌒', flipHint: 'tap to see what\'s needed', cardIcon: '🌒' },
+    'Missing': { icon: '🌒', flipHint: 'tap to see what\'s needed', cardIcon: '🌒' },
+    'Pro Tips': { icon: '🜁', flipHint: 'tap to read', cardIcon: '🜁' },
+    'Tips': { icon: '🜁', flipHint: 'tap to read', cardIcon: '🜁' },
+  };
+
+  // Parse sections by ## headers
+  const rawSections = text.split(/\n(?=##\s)/);
+  let html = '';
+
+  rawSections.forEach(section => {
+    const lines = section.trim().split('\n');
+    const header = lines[0].replace(/^#+\s*/, '').replace(/\*\*/g,'').trim();
+    const body = lines.slice(1).join('\n').trim();
+    if (!header || !body) return;
+
+    const iconKey = Object.keys(sectionMap).find(k => header.toLowerCase().includes(k.toLowerCase()));
+    const meta = sectionMap[iconKey] || { icon: '✦', flipHint: 'tap to reveal', cardIcon: '✦' };
+
+    // Split body into individual items (by ### or numbered or bold lines or dashes)
+    const items = body.split(/\n(?=###|\n\d+\.\s|\n\*\*[^*]+\*\*\s*—|\n- \*\*)/);
+
+    html += `<div class="section-label">✦ ${header}</div><div class="cards-grid">`;
+
+    items.forEach((item, idx) => {
+      const itemLines = item.trim().split('\n');
+      // Extract title: first bold, ### header, or numbered item
+      let title = '';
+      let rest = [];
+      const titleMatch = item.match(/^(?:###\s*|(?:\d+\.\s*)?\*\*)([^*\n]+)(?:\*\*)?/);
+      if (titleMatch) {
+        title = titleMatch[1].replace(/\*\*/g,'').replace(/^-\s*/,'').trim();
+        rest = itemLines.slice(1);
+      } else {
+        title = itemLines[0].replace(/^[#\-\d\.\s]+/, '').replace(/\*\*/g,'').trim();
+        rest = itemLines.slice(1);
+      }
+      if (!title) return;
+
+      const backContent = rest.join('\n')
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/^- (.+)$/gm, '<li>$1</li>')
+        .replace(/(<li>.*<\/li>\n?)+/gs, m => `<ul>${m}</ul>`)
+        .replace(/\n/g, '<br>');
+
+      const preview = rest.join(' ').replace(/\*\*/g,'').replace(/^[-\s]+/,'').slice(0, 70).trim();
+      const icons = ['🜁','🜂','🜃','🜄','☽'];
+      const cardIcon = header.toLowerCase().includes('tip') ? (icons[idx] || '✦') : meta.cardIcon;
+
+      html += `<div class="card" onclick="this.classList.toggle('flipped')">
+        <div class="card-front">
+          <div class="card-icon">${cardIcon}</div>
+          <div class="card-title">${title}</div>
+          <div class="card-preview">${preview}${preview.length >= 70 ? '…' : ''}</div>
+          <span class="flip-hint">${meta.flipHint}</span>
+        </div>
+        <div class="card-back">
+          <div class="card-back-content">${backContent}</div>
+          <span class="flip-hint">tap to flip</span>
+        </div>
+      </div>`;
+    });
+
+    html += '</div>';
+  });
+
+  resultsArea.innerHTML = html || `<div class="empty"><p>Couldn't parse the response. Try again.</p></div>`;
+  promptArea.innerHTML = '';
+  window.scrollTo({ top: resultsArea.offsetTop - 20, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
